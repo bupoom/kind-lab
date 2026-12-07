@@ -49,8 +49,10 @@
 ## Phase 1: เริ่มต้นใช้งาน
 
 ### Module 01: Basic Deployment ✅
-มีแล้วใน `01-basic-deployment/` (kind cluster, Deployment, NodePort Service, scale)
-**ต้องเติม:** ตรวจว่า guideline ครอบคลุม `kind load docker-image`, `rollout`, และการลบ resource หรือยัง
+มีแล้วใน `01-basic-deployment/`
+- Part 1: kind cluster, `kind load docker-image`, Deployment, NodePort Service, scale
+- Part 2: context safety, map NodePort ใน kind, self-healing, rolling update/rollback, drift
+- `exercises.md`: แบบฝึกหัด (มีแบบทำพัง) + Checklist
 
 ### Module 02: kubectl และ YAML ให้คล่อง
 **หัวข้อย่อย**

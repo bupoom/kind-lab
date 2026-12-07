@@ -16,10 +16,14 @@
 - Lab ตั้งแต่ Module 03 ควรใช้ app จริง (NestJS/Express/Django) ไม่ใช่ static HTML
 
 ## สถานะโปรเจกต์ (as of 2026-12-07)
-- เสร็จแล้ว: `01-basic-deployment/` (kind cluster 1 control-plane + 2 worker, Deployment `demo-web`, NodePort Service 30080, scale)
+- เสร็จแล้ว: `01-basic-deployment/` Part 1 + Part 2 (NodePort 30080 map ใน kind-config, self-healing, rollout v1→v2 ผ่านโฟลเดอร์ `v2/`, undo, drift) + `exercises.md`
 - สร้างแล้ว: `CURRICULUM.md` (16 Module, Phase 0-7, Job-readiness Checklist)
-- ถัดไป: Module 02 (kubectl และ YAML) หลังผู้เรียนยืนยันสารบัญ
-- คำถามที่รอคำตอบ: (1) แก้สารบัญหรือไม่ (2) Module 00 ทำเป็นเอกสารเต็มหรือสรุปสั้น (3) เลือก NestJS/Express/Django เป็นแอปหลัก
+- การตัดสินใจ (2026-12-07):
+  - Module 00 ไม่แยกเป็น Module แต่ใส่หัวข้อ "🐧 Linux ที่ใช้ใน Module นี้" ไว้ในทุก Module
+  - แอปหลักตั้งแต่ Module 03 ถึง Capstone ใช้ **Express**
+  - ผู้เรียนขอให้รีวิวสารบัญอีกรอบ: เสนอข้อแก้ไขไปแล้ว รอผู้เรียนเลือกก่อนแก้ `CURRICULUM.md`
+- ถัดไป: ผู้เรียนทำ Part 2 + exercises ของ 01 → สรุปการแก้สารบัญ → Module 02
 
 ## Environment
-- WSL2 (Linux), Docker + kind + kubectl, cluster ชื่อ `demo-lab`
+- เดิมจดว่า WSL2 แต่เครื่องที่ตรวจพบเป็น Fedora (native Linux) รอผู้เรียนยืนยัน: Docker + kind + kubectl, cluster ชื่อ `demo-lab`
+- เครื่องมี k3d cluster `capstone` อยู่ด้วย ระวัง kubectl context ชี้ผิด cluster
