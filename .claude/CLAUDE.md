@@ -13,17 +13,20 @@
 - อย่าสร้างเนื้อหาทั้งหมดทีเดียว: ทำทีละ Module ตามลำดับใน `CURRICULUM.md`
 - ถ้าสงสัยหรือไม่แน่ใจให้ถามก่อน
 - แต่ละ Module อยู่ในโฟลเดอร์ `NN-ชื่อ/` มี `guideline.md` + manifest + แบบฝึกหัด และต้องตรวจว่าตอบ Job-readiness Checklist ได้
-- Lab ตั้งแต่ Module 03 ควรใช้ app จริง (NestJS/Express/Django) ไม่ใช่ static HTML
+- Lab ตั้งแต่ Module 03 ใช้ Express API ตัวเดียวต่อยอดจนถึง Capstone (ดูตาราง "แอปหลัก" ใน `CURRICULUM.md`)
 
-## สถานะโปรเจกต์ (as of 2026-12-07)
+## สถานะโปรเจกต์ (as of 2026-12-08)
 - เสร็จแล้ว: `01-basic-deployment/` Part 1 + Part 2 (NodePort 30080 map ใน kind-config, self-healing, rollout v1→v2 ผ่านโฟลเดอร์ `v2/`, undo, drift) + `exercises.md`
-- สร้างแล้ว: `CURRICULUM.md` (16 Module, Phase 0-7, Job-readiness Checklist)
+- สร้างแล้ว: `CURRICULUM.md` (15 Module 01-15, Phase 1-7, Job-readiness Checklist)
 - การตัดสินใจ (2026-12-07):
   - Module 00 ไม่แยกเป็น Module แต่ใส่หัวข้อ "🐧 Linux ที่ใช้ใน Module นี้" ไว้ในทุก Module
   - แอปหลักตั้งแต่ Module 03 ถึง Capstone ใช้ **Express**
-  - ผู้เรียนขอให้รีวิวสารบัญอีกรอบ: เสนอข้อแก้ไขไปแล้ว รอผู้เรียนเลือกก่อนแก้ `CURRICULUM.md`
-- ถัดไป: ผู้เรียนทำ Part 2 + exercises ของ 01 → สรุปการแก้สารบัญ → Module 02
+- 2026-12-08: แก้ `CURRICULUM.md` ตามข้อเสนอ 1-7 แล้ว (Gateway API แทน ingress-nginx, ตัด Module 00, Express ทั้งคอร์ส, native sidecar, local registry ใน 13, OpenTelemetry ใน 12, upgrade/deprecated API ใน 14) ไม่เอา: เวลาประมาณต่อ Module, เพิ่ม Checklist, CKAD (ยังไม่สอบ)
+- ผู้เรียนจะลบ cluster `demo-lab-01` เอง
+- ถัดไป: เสนอรายการเนื้อหา Module 02 แล้ว **รอผู้เรียนอนุมัติ ห้ามเริ่มสร้างไฟล์ Module 02 ก่อน**
+- ยังค้าง: คำตอบ A1-A5 ของ Module 01, ส่วน rollout v2 ไม่มีร่องรอยใน cluster (ยังไม่ได้ถามยืนยัน)
 
 ## Environment
-- เดิมจดว่า WSL2 แต่เครื่องที่ตรวจพบเป็น Fedora (native Linux) รอผู้เรียนยืนยัน: Docker + kind + kubectl, cluster ชื่อ `demo-lab`
+- Fedora (native Linux, ยืนยันจาก kernel fc45 ใน kind node) ไม่ใช่ WSL2: Docker + kind + kubectl
+- ผู้เรียนเปลี่ยนชื่อเอง (2026-12-08): cluster `demo-lab-01` (context `kind-demo-lab-01`), Deployment `demo-web-deployment` เอกสาร 01 แก้ตามแล้ว
 - เครื่องมี k3d cluster `capstone` อยู่ด้วย ระวัง kubectl context ชี้ผิด cluster

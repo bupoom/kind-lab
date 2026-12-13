@@ -3,11 +3,11 @@
 **กติกา**
 1. **ทำนายก่อนรัน**: เขียนคำตอบสั้นๆ ว่าคิดว่าจะเกิดอะไร แล้วค่อยรันคำสั่ง
 2. ลองทำเองให้สุดก่อน แล้วค่อยกดเปิด "เฉลย"
-3. ก่อนเริ่ม: `kubectl config current-context` ต้องได้ `kind-demo-lab` และ `kubectl get pods` ต้องเห็น `demo-web` 2 ตัว
+3. ก่อนเริ่ม: `kubectl config current-context` ต้องได้ `kind-demo-lab-01` และ `kubectl get pods` ต้องเห็น `demo-web-deployment-...` 2 ตัว
 
 ถ้า cluster พังจนไปต่อไม่ได้ ให้เริ่มใหม่ด้วยคำสั่งนี้
 ```bash
-kubectl apply -f deploy.yaml && kubectl rollout status deployment/demo-web
+kubectl apply -f deploy.yaml && kubectl rollout status deployment/demo-web-deployment
 ```
 
 ---
@@ -86,7 +86,7 @@ kubectl delete pods -l app=demo-web
 ReplicaSet สร้าง Pod ใหม่ 2 ตัวทันที แต่ **มี downtime สั้นๆ** (เห็น `FAILED` อยู่ช่วงหนึ่ง) เพราะ Pod เก่าหายไปพร้อมกันทั้งหมดก่อนที่ Pod ใหม่จะพร้อม
 
 ต่างจาก rolling update ที่เคารพ `maxUnavailable` การลบ Pod ด้วยมือไม่มีอะไรป้องกันให้
-ในงานจริงถ้าจะ restart ทุก Pod ให้ใช้ `kubectl rollout restart deployment/demo-web` ซึ่งทำทีละตัวตาม strategy
+ในงานจริงถ้าจะ restart ทุก Pod ให้ใช้ `kubectl rollout restart deployment/demo-web-deployment` ซึ่งทำทีละตัวตาม strategy
 
 </details>
 
@@ -117,7 +117,7 @@ kubectl get rs,pods -l app=demo-web
 ### B3. Imperative กับ Declarative ชนกัน
 
 ```bash
-kubectl scale deployment demo-web --replicas=5
+kubectl scale deployment demo-web-deployment --replicas=5
 kubectl get pods -l app=demo-web
 kubectl apply -f deploy.yaml
 kubectl get pods -l app=demo-web
@@ -139,8 +139,8 @@ kubectl get pods -l app=demo-web
 ### B4. 💥 ทำพัง: Rollout ไป image ที่ไม่มีอยู่
 
 ```bash
-kubectl set image deployment/demo-web web=demo-web:v3   # v3 ไม่เคย build และไม่เคย load
-kubectl rollout status deployment/demo-web              # จะค้าง กด Ctrl+C ได้
+kubectl set image deployment/demo-web-deployment web=demo-web:v3   # v3 ไม่เคย build และไม่เคย load
+kubectl rollout status deployment/demo-web-deployment              # จะค้าง กด Ctrl+C ได้
 ```
 
 ตอบคำถามต่อไปนี้
@@ -156,8 +156,8 @@ kubectl rollout status deployment/demo-web              # จะค้าง ก
 2. **ยังใช้ได้** เพราะ `maxUnavailable` = 0 (25% ของ 2 ปัดลง) K8s จึงไม่ลบ Pod เก่าจนกว่า Pod ใหม่จะ Ready ซึ่งไม่มีวัน Ready
    นี่คือเหตุผลที่ rolling update ปลอดภัยกว่าการลบแล้วสร้างใหม่
 3. **ไม่** หลัง `progressDeadlineSeconds` (default 600 วินาที) Deployment แค่ขึ้น condition `ProgressDeadlineExceeded`
-   (ดูได้ด้วย `kubectl describe deployment demo-web`) แต่ไม่ rollback ให้ ต้องให้คนหรือ CI/CD มาจัดการ
-4. `kubectl rollout undo deployment/demo-web` (หรือ set image กลับเป็น v1/v2 ที่มีอยู่)
+   (ดูได้ด้วย `kubectl describe deployment demo-web-deployment`) แต่ไม่ rollback ให้ ต้องให้คนหรือ CI/CD มาจัดการ
+4. `kubectl rollout undo deployment/demo-web-deployment` (หรือ set image กลับเป็น v1/v2 ที่มีอยู่)
 
 </details>
 
@@ -206,12 +206,12 @@ selector `app=demo-webb` ไม่ตรงกับ label ของ Pod `app=de
 ### B6. 🐧 Linux: Pod บน worker ไหนก็ได้รับ traffic
 
 ```bash
-kubectl scale deployment demo-web --replicas=4
+kubectl scale deployment demo-web-deployment --replicas=4
 kubectl get pods -l app=demo-web -o wide     # ดูคอลัมน์ NODE
 ```
 
-ตอนนี้ cluster ต้องรัน v2 อยู่ (ถ้าไม่ใช่ให้ `kubectl set image deployment/demo-web web=demo-web:v2`)
-ให้เขียน one-liner ที่ยิง 40 request ไปที่ `localhost:30080` แล้วนับว่าแต่ละ Pod ได้กี่ครั้ง จากนั้นตอบคำถาม: Pod ที่อยู่บน `demo-lab-worker2` ได้รับ traffic ไหม ทั้งที่เรา map port 30080 ไว้แค่บน control-plane
+ตอนนี้ cluster ต้องรัน v2 อยู่ (ถ้าไม่ใช่ให้ `kubectl set image deployment/demo-web-deployment web=demo-web:v2`)
+ให้เขียน one-liner ที่ยิง 40 request ไปที่ `localhost:30080` แล้วนับว่าแต่ละ Pod ได้กี่ครั้ง จากนั้นตอบคำถาม: Pod ที่อยู่บน `demo-lab-01-worker2` ได้รับ traffic ไหม ทั้งที่เรา map port 30080 ไว้แค่บน control-plane
 
 <details><summary>เฉลย</summary>
 
@@ -232,7 +232,7 @@ for i in $(seq 40); do curl -sI localhost:30080 | grep -i x-pod-name; done | sor
 
 ```bash
 kubectl get pods -l app=demo-web -o wide          # ดูว่า Pod อยู่ node ไหน
-docker stop demo-lab-worker2                       # จำลอง node ดับ
+docker stop demo-lab-01-worker2                       # จำลอง node ดับ
 kubectl get nodes -w                               # รอดูสถานะ node (Ctrl+C ออก)
 kubectl get pods -l app=demo-web -o wide -w        # รอดู Pod ประมาณ 5-6 นาที
 ```
@@ -252,7 +252,7 @@ kubectl get pods -l app=demo-web -o wide -w        # รอดู Pod ประ�
 **บทเรียน:** ช่วง 5 นาทีนั้นถ้า replicas = 1 แล้ว Pod อยู่บน node ที่ล่ม app จะล่มทั้งหมด
 production จึงต้องมี replicas ≥ 2 และกระจาย Pod ไว้หลาย node (Module 09)
 
-คืนค่า: `docker start demo-lab-worker2` แล้วรอ `kubectl get nodes` จนเป็น Ready
+คืนค่า: `docker start demo-lab-01-worker2` แล้วรอ `kubectl get nodes` จนเป็น Ready
 
 </details>
 

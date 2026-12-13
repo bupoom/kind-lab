@@ -53,6 +53,7 @@ kind create cluster
 ```yaml
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
+name: demo-lab-01
 nodes:
   - role: control-plane
     extraPortMappings:
@@ -71,7 +72,7 @@ nodes:
 
 รันคำสั่งสร้างคลัสเตอร์โดยระบุชื่อและไฟล์ตั้งค่า:
 ```bash
-kind create cluster --name demo-lab --config kind/kind-config.yaml
+kind create cluster --name demo-lab-01 --config kind/kind-config.yaml
 ```
 
 ### คำสั่งจัดการคลัสเตอร์อื่นๆ ของ `kind`
@@ -80,7 +81,7 @@ kind create cluster --name demo-lab --config kind/kind-config.yaml
 kind get clusters
 
 # ลบคลัสเตอร์ที่ระบุชื่อ (พร้อมล้างข้อมูลใน kubeconfig ให้อัตโนมัติ)
-kind delete cluster --name demo-lab
+kind delete cluster --name demo-lab-01
 ```
 
 ---
@@ -97,7 +98,7 @@ kubectl config current-context
 kubectl config get-contexts
 
 # สลับไปใช้งาน Context อื่น (กรณีมีหลายคลัสเตอร์)
-kubectl config use-context kind-demo-lab
+kubectl config use-context kind-demo-lab-01
 
 # ตรวจสอบสถานะ Node ทั้งหมดในคลัสเตอร์
 kubectl get nodes -o wide
@@ -114,8 +115,8 @@ kubectl get nodes -o wide
 # ตัวอย่างการ build image จาก Dockerfile ในโฟลเดอร์ปัจจุบัน
 docker build -t demo-web:v1 .
 
-# โหลด image เข้าคลัสเตอร์ชื่อ demo-lab
-kind load docker-image demo-web:v1 --name demo-lab
+# โหลด image เข้าคลัสเตอร์ชื่อ demo-lab-01
+kind load docker-image demo-web:v1 --name demo-lab-01
 ```
 
 ### ขั้นตอนที่ 2: สร้างไฟล์ `deploy.yaml` (Deployment + Service)
@@ -125,7 +126,7 @@ kind load docker-image demo-web:v1 --name demo-lab
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: demo-web
+  name: demo-web-deployment
 spec:
   replicas: 2
   selector:
@@ -199,7 +200,7 @@ kubectl run busybox-debug --rm -it --image=busybox:1.36 --restart=Never -- \
 
 ```bash
 # 1. เพิ่มจำนวน Pod ของ deployment ชื่อ demo-web จาก 2 เป็น 4 ตัว
-kubectl scale deployment demo-web --replicas=4
+kubectl scale deployment demo-web-deployment --replicas=4
 
 # 2. เฝ้าดูการสร้าง Pod ใหม่แบบเรียลไทม์ (กด Ctrl + C เพื่อออก)
 kubectl get pods -w
@@ -208,7 +209,7 @@ kubectl get pods -w
 kubectl get deployment,rs
 
 # 4. ลดจำนวน Pod กลับลงมาเหลือ 2 ตัวเมื่อทดสอบเสร็จ
-kubectl scale deployment demo-web --replicas=2
+kubectl scale deployment demo-web-deployment --replicas=2
 ```
 
 > **แบบที่ 2 (HPA)** ต้องติดตั้ง `metrics-server` ก่อน จะเรียนเต็มๆ ใน Module 09
@@ -256,9 +257,9 @@ kind node แต่ละตัวคือ **Docker container** ตัวหน
 ```
 เครื่องเรา (host)
  └── Docker
-      ├── demo-lab-control-plane   (container = node)
-      ├── demo-lab-worker          (container = node)
-      └── demo-lab-worker2         (container = node)
+      ├── demo-lab-01-control-plane   (container = node)
+      ├── demo-lab-01-worker          (container = node)
+      └── demo-lab-01-worker2         (container = node)
            └── Pod demo-web ...
 ```
 
@@ -289,15 +290,15 @@ NodePort จะเปิด port 30080 **บน node ทุกตัว** แต
 
 ```bash
 # ลบของเดิม (ถ้ายังมีอยู่) แล้วสร้างใหม่
-kind delete cluster --name demo-lab
-kind create cluster --name demo-lab --config kind/kind-config.yaml
+kind delete cluster --name demo-lab-01
+kind create cluster --name demo-lab-01 --config kind/kind-config.yaml
 
-# เช็ค context อีกครั้ง ต้องได้ kind-demo-lab
+# เช็ค context อีกครั้ง ต้องได้ kind-demo-lab-01
 kubectl config current-context
 
 # build และ load image v1 แล้ว deploy (cluster ใหม่ยังไม่มี image)
 docker build -t demo-web:v1 .
-kind load docker-image demo-web:v1 --name demo-lab
+kind load docker-image demo-web:v1 --name demo-lab-01
 kubectl apply -f deploy.yaml
 kubectl get pods -o wide
 ```
@@ -309,13 +310,13 @@ kubectl get pods -o wide
 curl localhost:30080
 
 # 2. ดูว่า Docker map port ไว้จริง (คอลัมน์ PORTS)
-docker ps --filter name=demo-lab-control-plane
+docker ps --filter name=demo-lab-01-control-plane
 
 # 3. ดูว่าเครื่อง host กำลัง listen port 30080
 ss -tln | grep 30080
 
 # 4. (Linux native เท่านั้น) ยิงเข้า IP ของ worker node ตรงๆ ไม่ต้องผ่าน port mapping
-WORKER_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' demo-lab-worker)
+WORKER_IP=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' demo-lab-01-worker)
 echo $WORKER_IP
 curl $WORKER_IP:30080
 ```
@@ -383,10 +384,10 @@ cat v2/default.conf
 
 # build context คือโฟลเดอร์ v2/ (อาร์กิวเมนต์สุดท้าย)
 docker build -t demo-web:v2 v2/
-kind load docker-image demo-web:v2 --name demo-lab
+kind load docker-image demo-web:v2 --name demo-lab-01
 
 # เช็คว่า image เข้าไปอยู่ใน node แล้ว (crictl คือ docker CLI ของ containerd)
-docker exec demo-lab-worker crictl images | grep demo-web
+docker exec demo-lab-01-worker crictl images | grep demo-web
 ```
 
 ### 11.2 เฝ้าดู traffic ระหว่าง rollout
@@ -415,10 +416,10 @@ kubectl diff -f deploy.yaml
 kubectl apply -f deploy.yaml
 
 # บันทึกเหตุผลของการเปลี่ยนครั้งนี้ไว้ใน history
-kubectl annotate deployment/demo-web kubernetes.io/change-cause="upgrade to v2: add X-Pod-Name header"
+kubectl annotate deployment/demo-web-deployment kubernetes.io/change-cause="upgrade to v2: add X-Pod-Name header"
 
 # รอจน rollout เสร็จ (คำสั่งนี้ block จนเสร็จ เหมาะใช้ใน CI/CD)
-kubectl rollout status deployment/demo-web
+kubectl rollout status deployment/demo-web-deployment
 ```
 
 ใน Terminal 2 ข้อความจะค่อยๆ เปลี่ยนจาก v1 เป็น "version 2" โดยมีช่วงหนึ่งที่ v1 กับ v2 สลับกัน
@@ -431,8 +432,8 @@ kubectl get rs -l app=demo-web
 
 ```
 NAME                  DESIRED   CURRENT   READY
-demo-web-5d8f...      0         0         0      ← ReplicaSet ของ v1 (เก็บไว้เผื่อ rollback)
-demo-web-7c9b...      2         2         2      ← ReplicaSet ของ v2
+demo-web-deployment-5d8f...      0         0         0      ← ReplicaSet ของ v1 (เก็บไว้เผื่อ rollback)
+demo-web-deployment-7c9b...      2         2         2      ← ReplicaSet ของ v2
 ```
 
 - เมื่อ Pod template เปลี่ยน Deployment จะสร้าง **ReplicaSet ใหม่** (ชื่อท้ายคือ `pod-template-hash`)
@@ -459,18 +460,18 @@ for i in $(seq 20); do curl -sI localhost:30080 | grep -i x-pod-name; done | sor
 ### 11.6 Rollout history และ Rollback
 
 ```bash
-kubectl rollout history deployment/demo-web
-kubectl rollout history deployment/demo-web --revision=2
+kubectl rollout history deployment/demo-web-deployment
+kubectl rollout history deployment/demo-web-deployment --revision=2
 
 # ย้อนกลับไป revision ก่อนหน้า
-kubectl rollout undo deployment/demo-web
-kubectl rollout status deployment/demo-web
+kubectl rollout undo deployment/demo-web-deployment
+kubectl rollout status deployment/demo-web-deployment
 
 # เช็คว่ากลับเป็น v1 จริง: ไม่มี header X-Pod-Name แล้ว
 curl -sI localhost:30080 | grep -i x-pod-name || echo "no header -> v1"
 
 # history: revision 1 หายไปและกลายเป็น revision 3 (undo = เอา template เก่ามาเป็น revision ใหม่)
-kubectl rollout history deployment/demo-web
+kubectl rollout history deployment/demo-web-deployment
 ```
 
 ### 11.7 ⚠️ กับดักของ `rollout undo` ในงานจริง: drift
@@ -494,7 +495,7 @@ kubectl diff -f deploy.yaml   # ไม่มี output = ตรงกันแ�
 
 ```bash
 # <container-name>=<image>  ชื่อ container คือ "web" ตามใน deploy.yaml
-kubectl set image deployment/demo-web web=demo-web:v2
+kubectl set image deployment/demo-web-deployment web=demo-web:v2
 ```
 
 เร็วดี แต่ทำให้ YAML ใน git ไม่ตรงกับ cluster ทันที ให้ใช้เฉพาะตอนทดลองหรือเหตุฉุกเฉิน
@@ -537,8 +538,8 @@ kubectl set image deployment/demo-web web=demo-web:v2
 kubectl delete -f deploy.yaml
 
 # ลบคลัสเตอร์ kind ทั้งหมดเพื่อคืน RAM และ CPU ให้เครื่อง
-kind delete cluster --name demo-lab
+kind delete cluster --name demo-lab-01
 ```
 
-> ลบ cluster แล้ว context `kind-demo-lab` จะหายไป current-context อาจว่างหรือถูกสลับไปชี้ cluster อื่น (เช่น k3d)
+> ลบ cluster แล้ว context `kind-demo-lab-01` จะหายไป current-context อาจว่างหรือถูกสลับไปชี้ cluster อื่น (เช่น k3d)
 > ให้เช็ค `kubectl config current-context` ทุกครั้งก่อนใช้งาน

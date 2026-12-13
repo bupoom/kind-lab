@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-web
+  namespace: dev
+  labels:
+    app: demo-web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo-web
+  template:
+    metadata:
+      labels:
+        app: demo-web
+        verison: v1
+    spec:
+      containers:
+        - name: web
+          image: demo-web:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
