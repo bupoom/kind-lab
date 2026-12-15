@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-web
+  namespace: dev
+spec:
+  type: ClusterIP        # ใส่หรือไม่ใส่ก็ได้ เพราะเป็นค่า default
+  selector:
+    app: demo-web        # ต้องตรงกับ label ของ Pod
+  ports:
+    - port: 80           # port ที่ Service เปิดรับ
+      targetPort: 80

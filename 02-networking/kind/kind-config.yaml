@@ -1,0 +1,23 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: demo-lab-01
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 30080   # NodePort
+        hostPort: 30080
+        protocol: TCP
+      - containerPort: 80      # Ingress HTTP
+        hostPort: 8080
+        protocol: TCP
+      - containerPort: 443     # Ingress HTTPS
+        hostPort: 8443
+        protocol: TCP
+  - role: worker
+  - role: worker

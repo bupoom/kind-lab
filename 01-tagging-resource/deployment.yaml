@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: demo-web
-  namespace: dev
   labels:
     app: demo-web
 spec:
@@ -14,7 +13,7 @@ spec:
     metadata:
       labels:
         app: demo-web
-        verison: v1
+        version: v1
     spec:
       containers:
         - name: web
